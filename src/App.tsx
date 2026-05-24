@@ -7,10 +7,10 @@ import Params from './components/Params';
 type Tab = 'schedule' | 'employees' | 'store' | 'params';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'schedule', label: '📅 排班表' },
-  { id: 'employees', label: '👥 员工管理' },
-  { id: 'store', label: '🏪 门店设置' },
-  { id: 'params', label: '⚙️ 参数设置' },
+  { id: 'schedule', label: '📅 Schedule' },
+  { id: 'employees', label: '👥 Employees' },
+  { id: 'store', label: '🏪 Stores' },
+  { id: 'params', label: '⚙️ Settings' },
 ];
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40 no-print">
         <div className="max-w-6xl mx-auto px-4 flex items-center gap-6 h-14">
-          <h1 className="font-bold text-gray-800 text-base whitespace-nowrap">☕ 排班系统</h1>
+          <h1 className="font-bold text-gray-800 text-base whitespace-nowrap">☕ RoasterPro</h1>
           <nav className="flex gap-1">
             {TABS.map((t) => (
               <button

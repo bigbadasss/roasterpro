@@ -3,19 +3,19 @@ import { useAppStore } from '../store';
 import type { Store, DayOfWeek, DayHours } from '../types';
 
 const DAYS: DayOfWeek[] = [1, 2, 3, 4, 5, 6, 0];
-const DAY_LABELS: Record<DayOfWeek, string> = { 1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六', 0: '周日' };
-const DAY_SHORT: Record<DayOfWeek, string> = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 0: '日' };
+const DAY_LABELS: Record<DayOfWeek, string> = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+const DAY_SHORT: Record<DayOfWeek, string> = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
 const HOUR_OPTIONS = Array.from({ length: 18 }, (_, i) => i + 6);
 const PRESETS = [
-  { label: '标准 9–18', open: 9, close: 18 },
-  { label: '延长 9–20', open: 9, close: 20 },
-  { label: '早市 7–15', open: 7, close: 15 },
-  { label: '周末 10–17', open: 10, close: 17 },
+  { label: 'Standard 9–18', open: 9, close: 18 },
+  { label: 'Extended 9–20', open: 9, close: 20 },
+  { label: 'Early 7–15', open: 7, close: 15 },
+  { label: 'Weekend 10–17', open: 10, close: 17 },
 ];
 const APPLY_TARGETS = [
-  { label: '全部', days: [1, 2, 3, 4, 5, 6, 0] as DayOfWeek[] },
-  { label: '平日', days: [1, 2, 3, 4, 5] as DayOfWeek[] },
-  { label: '周末', days: [6, 0] as DayOfWeek[] },
+  { label: 'All', days: [1, 2, 3, 4, 5, 6, 0] as DayOfWeek[] },
+  { label: 'Weekdays', days: [1, 2, 3, 4, 5] as DayOfWeek[] },
+  { label: 'Weekends', days: [6, 0] as DayOfWeek[] },
 ];
 
 const SLOT_HOUR_OPTIONS = Array.from({ length: 16 }, (_, i) => i + 7); // 7–22
@@ -51,13 +51,13 @@ function StoreForm({ store, onSave, onCancel }: { store: Store; onSave: (s: Stor
   return (
     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">门店名称</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Store name</label>
         <input className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
       </div>
       <div>
         <div className="flex flex-wrap gap-2 mb-2 items-center">
-          <span className="text-xs text-gray-500 font-medium">营业时间预设：</span>
+          <span className="text-xs text-gray-500 font-medium">Hours preset:</span>
           {PRESETS.map((p) => (
             <button key={p.label} type="button" onClick={() => setSelectedPreset(p)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${selectedPreset?.open === p.open && selectedPreset?.close === p.close ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'}`}>
@@ -72,7 +72,7 @@ function StoreForm({ store, onSave, onCancel }: { store: Store; onSave: (s: Stor
             </button>
           ))}
           <button type="button" disabled={!selectedPreset} onClick={applyPreset}
-            className="px-3 py-1 rounded-full text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed">套用</button>
+            className="px-3 py-1 rounded-full text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed">Apply</button>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <table className="w-full text-sm">
@@ -82,11 +82,11 @@ function StoreForm({ store, onSave, onCancel }: { store: Store; onSave: (s: Stor
             </tr></thead>
             <tbody>
               <tr className="border-b border-gray-100">
-                <td className="px-3 py-2 text-xs font-medium text-gray-500">开店</td>
+                <td className="px-3 py-2 text-xs font-medium text-gray-500">Open</td>
                 {DAYS.map((d) => <td key={d} className="px-1 py-1.5"><HourSelect value={form.hours[d].open} onChange={(v) => setHour(d, 'open', v)} /></td>)}
               </tr>
               <tr>
-                <td className="px-3 py-2 text-xs font-medium text-gray-500">关店</td>
+                <td className="px-3 py-2 text-xs font-medium text-gray-500">Close</td>
                 {DAYS.map((d) => <td key={d} className="px-1 py-1.5"><HourSelect value={form.hours[d].close} onChange={(v) => setHour(d, 'close', v)} /></td>)}
               </tr>
             </tbody>
@@ -94,8 +94,8 @@ function StoreForm({ store, onSave, onCancel }: { store: Store; onSave: (s: Stor
         </div>
       </div>
       <div className="flex gap-2 pt-1">
-        <button onClick={() => onSave(form)} className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 transition-colors">保存</button>
-        <button onClick={onCancel} className="flex-1 border border-gray-300 text-gray-600 rounded-lg py-2 text-sm font-medium hover:bg-gray-50 transition-colors">取消</button>
+        <button onClick={() => onSave(form)} className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 transition-colors">Save</button>
+        <button onClick={onCancel} className="flex-1 border border-gray-300 text-gray-600 rounded-lg py-2 text-sm font-medium hover:bg-gray-50 transition-colors">Cancel</button>
       </div>
     </div>
   );
@@ -109,7 +109,7 @@ export default function StoreSettings() {
     <div className="space-y-6">
       {/* Store info */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 mb-3">门店信息</h2>
+        <h2 className="text-lg font-semibold text-gray-800 mb-3">Store Info</h2>
         <div className="space-y-3">
           {stores.map((store) =>
             editingStoreId === store.id ? (
@@ -126,7 +126,7 @@ export default function StoreSettings() {
                     {DAYS.map((d) => `${DAY_SHORT[d]} ${store.hours[d].open}–${store.hours[d].close}`).join(' · ')}
                   </p>
                 </div>
-                <span className="text-gray-400 text-sm">编辑 ›</span>
+                <span className="text-gray-400 text-sm">Edit ›</span>
               </div>
             )
           )}
@@ -138,14 +138,14 @@ export default function StoreSettings() {
         const slots = store.slotTemplates;
         return (
           <div key={store.id}>
-            <h2 className="text-lg font-semibold text-gray-800 mb-1">{store.name} · 时段与人数</h2>
-            <p className="text-sm text-gray-500 mb-3">设置班次时段，并配置每天各时段所需人数</p>
+            <h2 className="text-lg font-semibold text-gray-800 mb-1">{store.name} · Shifts & Headcount</h2>
+            <p className="text-sm text-gray-500 mb-3">Configure shift slots and required staff per day</p>
 
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-2">
               {/* Header row */}
               <div className="bg-gray-50 border-b border-gray-200 grid text-sm font-medium text-gray-600"
                 style={{ gridTemplateColumns: `200px repeat(7, 1fr)` }}>
-                <div className="px-4 py-2.5 text-gray-500 text-xs">时段</div>
+                <div className="px-4 py-2.5 text-gray-500 text-xs">Shift</div>
                 {DAYS.map((d) => (
                   <div key={d} className="px-2 py-2.5 text-center text-xs">{DAY_LABELS[d]}</div>
                 ))}
@@ -168,7 +168,7 @@ export default function StoreSettings() {
                         {SLOT_HOUR_OPTIONS.map((h) => <option key={h} value={h}>{pad(h)}:00</option>)}
                       </select>
                       <button onClick={() => removeSlotTemplate(store.id, slot.id)}
-                        className="ml-1 text-gray-300 hover:text-red-400 text-base leading-none transition-colors" title="删除此时段">×</button>
+                        className="ml-1 text-gray-300 hover:text-red-400 text-base leading-none transition-colors" title="Remove shift">×</button>
                     </div>
                     {/* Count per day */}
                     {DAYS.map((d) => {
@@ -188,13 +188,13 @@ export default function StoreSettings() {
               })}
 
               {slots.length === 0 && (
-                <div className="px-4 py-6 text-center text-gray-400 text-sm">尚未添加时段，点击下方"增加时段"</div>
+                <div className="px-4 py-6 text-center text-gray-400 text-sm">No shifts yet. Click "+ Add Shift" below.</div>
               )}
             </div>
 
             <button onClick={() => addSlotTemplate(store.id)}
               className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium px-1">
-              <span className="text-lg leading-none">+</span> 增加时段
+              <span className="text-lg leading-none">+</span> Add Shift
             </button>
           </div>
         );

@@ -53,7 +53,7 @@ const DEFAULT_PARAMS: SchedulingParams = {
 
 const DEFAULT_EMPLOYEES: Employee[] = Array.from({ length: 9 }, (_, i) => ({
   id: `emp-${i + 1}`,
-  name: `员工 ${i + 1}`,
+  name: `Employee ${i + 1}`,
   preferredStoreIds: [DEFAULT_STORES[i % 2].id],
   preferredDays: [1, 2, 3, 4, 5] as DayOfWeek[],
   preferredStartHour: null,
@@ -139,7 +139,7 @@ export const useAppStore = create<AppStore>()(
               ...s.employees,
               {
                 id: `emp-${Date.now()}`,
-                name: `员工 ${nextNum}`,
+                name: `Employee ${nextNum}`,
                 preferredStoreIds: [s.stores[0]?.id ?? ''],
                 preferredDays: [1, 2, 3, 4, 5] as DayOfWeek[],
                 preferredStartHour: null,

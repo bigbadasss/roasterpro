@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAppStore } from '../store';
 import type { Employee, DayOfWeek } from '../types';
 
-const DAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAYS: DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
 
 function EmployeeForm({
@@ -39,19 +39,19 @@ function EmployeeForm({
   return (
     <div className="bg-white border border-blue-300 rounded-xl p-5 shadow-sm space-y-4">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium text-gray-700">姓名</label>
+        <label className="block text-sm font-medium text-gray-700">Name</label>
         {!confirmDelete ? (
           <button
             onClick={() => setConfirmDelete(true)}
             className="text-xs text-red-400 hover:text-red-600 transition-colors"
           >
-            删除员工
+            Delete employee
           </button>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-red-500">确认删除？</span>
-            <button onClick={onDelete} className="text-xs font-medium text-red-600 hover:text-red-700">确认</button>
-            <button onClick={() => setConfirmDelete(false)} className="text-xs text-gray-500 hover:text-gray-700">取消</button>
+            <span className="text-xs text-red-500">Are you sure?</span>
+            <button onClick={onDelete} className="text-xs font-medium text-red-600 hover:text-red-700">Delete</button>
+            <button onClick={() => setConfirmDelete(false)} className="text-xs text-gray-500 hover:text-gray-700">Cancel</button>
           </div>
         )}
       </div>
@@ -63,7 +63,7 @@ function EmployeeForm({
       />
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">偏好门店</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">Preferred stores</label>
         <div className="flex gap-2 flex-wrap">
           {stores.map((store) => (
             <button
@@ -82,40 +82,40 @@ function EmployeeForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">偏好上班日</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">Preferred days</label>
         <div className="flex gap-1.5">
           {DAYS.map((d) => (
             <button
               key={d}
               onClick={() => toggleDay(d)}
-              className={`w-9 h-9 rounded-full text-sm font-medium border transition-colors ${
+              className={`w-9 h-9 rounded-full text-xs font-medium border transition-colors ${
                 form.preferredDays.includes(d)
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
               }`}
             >
-              {DAY_LABELS[d]}
+              {DAY_LABELS[d].slice(0, 2)}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">偏好上班时段（开始时间）</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">Preferred start time</label>
         <div className="flex items-center gap-3">
           <select
             value={form.preferredStartHour ?? ''}
             onChange={(e) => setForm((f) => ({ ...f, preferredStartHour: e.target.value === '' ? null : Number(e.target.value) }))}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           >
-            <option value="">不限</option>
+            <option value="">Any time</option>
             {Array.from({ length: 13 }, (_, i) => i + 9).map((h) => (
-              <option key={h} value={h}>{String(h).padStart(2, '0')}:00 开始</option>
+              <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
             ))}
           </select>
           {form.preferredStartHour !== null && (
             <span className="text-sm text-gray-500">
-              预计 {String(form.preferredStartHour).padStart(2, '0')}:00 – {String(form.preferredStartHour + 8).padStart(2, '0')}:00
+              ~{String(form.preferredStartHour).padStart(2, '0')}:00 – {String(form.preferredStartHour + 8).padStart(2, '0')}:00
             </span>
           )}
         </div>
@@ -123,7 +123,7 @@ function EmployeeForm({
 
       <div className="flex gap-4">
         <div className="flex-1">
-          <label className="block text-sm font-medium text-gray-700 mb-1">每周最少天数</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Min days / week</label>
           <input
             type="number" min={0} max={7}
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -132,7 +132,7 @@ function EmployeeForm({
           />
         </div>
         <div className="flex-1">
-          <label className="block text-sm font-medium text-gray-700 mb-1">每周最多天数</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Max days / week</label>
           <input
             type="number" min={1} max={7}
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -147,13 +147,13 @@ function EmployeeForm({
           onClick={() => onSave(form)}
           className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 transition-colors"
         >
-          保存
+          Save
         </button>
         <button
           onClick={onCancel}
           className="flex-1 border border-gray-300 text-gray-600 rounded-lg py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
         >
-          取消
+          Cancel
         </button>
       </div>
     </div>
@@ -166,7 +166,6 @@ export default function EmployeeManager() {
 
   const handleAdd = () => {
     addEmployee();
-    // The new employee will appear at the bottom; open it for editing
     setTimeout(() => {
       const store = useAppStore.getState();
       const newest = store.employees[store.employees.length - 1];
@@ -177,14 +176,14 @@ export default function EmployeeManager() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-800">员工管理</h2>
+        <h2 className="text-lg font-semibold text-gray-800">Employees</h2>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500">{employees.length} 名员工</span>
+          <span className="text-sm text-gray-500">{employees.length} employees</span>
           <button
             onClick={handleAdd}
             className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1"
           >
-            <span className="text-base leading-none">+</span> 增加员工
+            <span className="text-base leading-none">+</span> Add Employee
           </button>
         </div>
       </div>
@@ -210,20 +209,20 @@ export default function EmployeeManager() {
                 <span>
                   {emp.preferredStoreIds.length > 0
                     ? emp.preferredStoreIds.map((id) => stores.find((s) => s.id === id)?.name).join(' > ')
-                    : '不限门店'}
+                    : 'Any store'}
                 </span>
                 <span>
                   {emp.preferredDays.length > 0
-                    ? '偏好：' + [...emp.preferredDays].sort().map((d) => DAY_LABELS[d]).join(' ')
-                    : '不限日期'}
+                    ? [...emp.preferredDays].sort().map((d) => DAY_LABELS[d].slice(0, 2)).join(' ')
+                    : 'Any day'}
                 </span>
                 <span>{emp.preferredStartHour !== null && emp.preferredStartHour !== undefined
-                  ? `偏好 ${String(emp.preferredStartHour).padStart(2,'0')}:00 开始`
-                  : '时段不限'}</span>
-                <span>每周 {emp.minDaysPerWeek}–{emp.maxDaysPerWeek} 天</span>
+                  ? `Starts ${String(emp.preferredStartHour).padStart(2, '0')}:00`
+                  : 'Any time'}</span>
+                <span>{emp.minDaysPerWeek}–{emp.maxDaysPerWeek} days/wk</span>
               </div>
             </div>
-            <span className="text-gray-400 text-sm ml-4 shrink-0">编辑 ›</span>
+            <span className="text-gray-400 text-sm ml-4 shrink-0">Edit ›</span>
           </div>
         )
       )}
@@ -231,7 +230,7 @@ export default function EmployeeManager() {
       {employees.length === 0 && (
         <div className="text-center py-12 text-gray-400">
           <div className="text-4xl mb-2">👥</div>
-          <p>还没有员工，点击"增加员工"开始</p>
+          <p>No employees yet. Click "Add Employee" to start.</p>
         </div>
       )}
     </div>

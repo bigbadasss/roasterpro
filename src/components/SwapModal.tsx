@@ -14,14 +14,12 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
 
   const employee = employees.find((e) => e.id === assignment.employeeId);
   const store = stores.find((s) => s.id === assignment.storeId);
-  const dateStr = format(parseISO(assignment.date), 'M月d日');
+  const dateStr = format(parseISO(assignment.date), 'MMM d');
 
   const allAssignments = schedule?.assignments ?? [];
 
-  // Substitutes: available employees not working that day
   const substitutes = findSubstitutes(assignment, allAssignments, employees, params.substitute);
 
-  // Swappable: assignments from OTHER employees on OTHER days
   const swappableAssignments = allAssignments.filter(
     (a) => a.id !== assignment.id && a.employeeId !== assignment.employeeId
   );
@@ -57,7 +55,7 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
         <div className="px-6 py-4 border-b border-gray-100">
-          <h3 className="font-semibold text-gray-800 text-base">换班操作</h3>
+          <h3 className="font-semibold text-gray-800 text-base">Shift Actions</h3>
           <p className="text-sm text-gray-500 mt-0.5">
             {employee?.name} · {store?.name} · {dateStr} · {String(assignment.shiftStart).padStart(2,'0')}:00–{String(assignment.shiftEnd).padStart(2,'0')}:00
           </p>
@@ -70,32 +68,32 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
                 onClick={() => setMode('substitute')}
                 className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:border-blue-400 hover:bg-blue-50 transition-colors"
               >
-                <div className="font-medium text-gray-800">🔄 找替班</div>
-                <div className="text-sm text-gray-500 mt-0.5">该员工请假，系统推荐空闲员工来顶班</div>
+                <div className="font-medium text-gray-800">🔄 Find Substitute</div>
+                <div className="text-sm text-gray-500 mt-0.5">Employee is absent — find someone to cover this shift</div>
               </button>
               <button
                 onClick={() => setMode('swap')}
                 className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:border-blue-400 hover:bg-blue-50 transition-colors"
               >
-                <div className="font-medium text-gray-800">↔️ 互换班次</div>
-                <div className="text-sm text-gray-500 mt-0.5">与另一个员工的班次互换</div>
+                <div className="font-medium text-gray-800">↔️ Swap Shifts</div>
+                <div className="text-sm text-gray-500 mt-0.5">Exchange this shift with another employee's shift</div>
               </button>
               <button
                 onClick={handleDelete}
                 className="w-full text-left border border-red-200 rounded-xl px-4 py-3 hover:border-red-400 hover:bg-red-50 transition-colors"
               >
-                <div className="font-medium text-red-600">🗑 删除此班次</div>
-                <div className="text-sm text-red-400 mt-0.5">从排班表中移除</div>
+                <div className="font-medium text-red-600">🗑 Remove Shift</div>
+                <div className="text-sm text-red-400 mt-0.5">Remove from the schedule</div>
               </button>
             </>
           )}
 
           {mode === 'substitute' && (
             <div className="space-y-3">
-              <button onClick={() => setMode('choose')} className="text-sm text-gray-500 hover:text-gray-700">← 返回</button>
-              <p className="text-sm font-medium text-gray-700">选择替班员工：</p>
+              <button onClick={() => setMode('choose')} className="text-sm text-gray-500 hover:text-gray-700">← Back</button>
+              <p className="text-sm font-medium text-gray-700">Select a substitute:</p>
               {substitutes.length === 0 && (
-                <p className="text-sm text-gray-400 py-4 text-center">当天没有空闲员工</p>
+                <p className="text-sm text-gray-400 py-4 text-center">No available employees on this day</p>
               )}
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {substitutes.map((emp) => (
@@ -116,7 +114,7 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
                     <div>
                       <div className="font-medium text-gray-800 text-sm">{emp.name}</div>
                       <div className="text-xs text-gray-500">
-                        偏好：{emp.preferredStoreIds.map((id) => getStoreName(id)).join('、') || '不限'}
+                        Prefers: {emp.preferredStoreIds.map((id) => getStoreName(id)).join(', ') || 'Any store'}
                       </div>
                     </div>
                   </label>
@@ -127,15 +125,15 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
                 onClick={handleSubstitute}
                 className="w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                确认替班
+                Confirm Substitute
               </button>
             </div>
           )}
 
           {mode === 'swap' && (
             <div className="space-y-3">
-              <button onClick={() => setMode('choose')} className="text-sm text-gray-500 hover:text-gray-700">← 返回</button>
-              <p className="text-sm font-medium text-gray-700">选择要互换的班次：</p>
+              <button onClick={() => setMode('choose')} className="text-sm text-gray-500 hover:text-gray-700">← Back</button>
+              <p className="text-sm font-medium text-gray-700">Select a shift to swap with:</p>
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {swappableAssignments.slice(0, 30).map((a) => (
                   <label
@@ -164,14 +162,14 @@ export default function SwapModal({ assignment, onClose }: { assignment: ShiftAs
                 onClick={handleSwap}
                 className="w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                确认互换
+                Confirm Swap
               </button>
             </div>
           )}
         </div>
 
         <div className="px-6 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="w-full text-sm text-gray-500 hover:text-gray-700">取消</button>
+          <button onClick={onClose} className="w-full text-sm text-gray-500 hover:text-gray-700">Cancel</button>
         </div>
       </div>
     </div>

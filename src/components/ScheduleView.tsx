@@ -5,7 +5,7 @@ import { generateSchedule } from '../lib/scheduler';
 import type { ShiftAssignment, Employee, Store } from '../types';
 import SwapModal from './SwapModal';
 
-const DAY_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function getMonday(date: Date): Date {
   const d = new Date(date);
@@ -55,26 +55,26 @@ export default function ScheduleView() {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3 no-print">
         <div>
-          <label className="text-sm font-medium text-gray-600 mr-2">排班起始日（周一）</label>
+          <label className="text-sm font-medium text-gray-600 mr-2">Start date (Monday)</label>
           <input type="date"
             className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </div>
         <button onClick={handleGenerate}
           className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1.5">
-          ⚡ 一键生成排班
+          ⚡ Generate Schedule
         </button>
         {schedule && (
           <>
             <div className="flex border border-gray-200 rounded-lg overflow-hidden text-sm">
               <button onClick={() => setViewMode('byEmployee')}
-                className={`px-3 py-1.5 ${viewMode === 'byEmployee' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>按员工</button>
+                className={`px-3 py-1.5 ${viewMode === 'byEmployee' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>By Employee</button>
               <button onClick={() => setViewMode('byStore')}
-                className={`px-3 py-1.5 ${viewMode === 'byStore' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>按门店</button>
+                className={`px-3 py-1.5 ${viewMode === 'byStore' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>By Store</button>
             </div>
             <button onClick={() => window.print()}
               className="border border-gray-300 text-gray-600 px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-              🖨️ 打印 / 导出 PDF
+              🖨️ Print / Export PDF
             </button>
           </>
         )}
@@ -83,7 +83,7 @@ export default function ScheduleView() {
       {!schedule && (
         <div className="flex flex-col items-center justify-center py-20 text-gray-400">
           <div className="text-5xl mb-3">📅</div>
-          <p>还没有排班表，点击"一键生成排班"开始</p>
+          <p>No schedule yet. Click "Generate Schedule" to start.</p>
         </div>
       )}
 
@@ -100,7 +100,7 @@ export default function ScheduleView() {
               );
             })}
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border bg-gray-100 text-gray-600 border-gray-200">
-              点击班次可换班
+              Click a shift to swap
             </div>
           </div>
 
@@ -143,7 +143,7 @@ function AssignmentChip({ assignment, label, storeIdx, onClick }: {
   return (
     <div
       className={`rounded px-1.5 py-0.5 text-xs border cursor-pointer hover:opacity-80 transition-opacity leading-tight ${col.bg} ${col.text} ${col.border}`}
-      title="点击换班"
+      title="Click to swap"
       onClick={() => onClick(assignment)}
     >
       <div className="font-medium">{label}</div>
@@ -170,14 +170,14 @@ function ByEmployeeView({ employees, weeks, start, getAssignmentsForDate, getSto
           <div key={w} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
             <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
               <span className="font-medium text-gray-700 text-sm">
-                第 {w + 1} 周 · {format(weekStart, 'M月d日')} – {format(addDays(weekStart, 6), 'M月d日')}
+                Week {w + 1} · {format(weekStart, 'MMM d')} – {format(addDays(weekStart, 6), 'MMM d')}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th className="text-left px-4 py-2 font-medium text-gray-500 w-24">员工</th>
+                    <th className="text-left px-4 py-2 font-medium text-gray-500 w-24">Employee</th>
                     {days.map((d) => (
                       <th key={d.toISOString()} className="px-2 py-2 font-medium text-gray-500 text-center min-w-[88px]">
                         <div>{DAY_SHORT[d.getDay()]}</div>
@@ -272,11 +272,11 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
             {/* Week header */}
             <div className="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between">
               <span className="font-medium text-gray-700 text-sm">
-                第 {w + 1} 周 · {format(weekStart, 'M月d日')} – {format(addDays(weekStart, 6), 'M月d日')}
+                Week {w + 1} · {format(weekStart, 'MMM d')} – {format(addDays(weekStart, 6), 'MMM d')}
               </span>
               {weeklyHours > 0 && (
                 <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                  本周合计 {weeklyHours}h
+                  {weeklyHours}h this week
                 </span>
               )}
             </div>
@@ -285,7 +285,7 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th className="text-left px-4 py-2 font-medium text-gray-500 w-32">时段</th>
+                    <th className="text-left px-4 py-2 font-medium text-gray-500 w-32">Shift</th>
                     {days.map((d) => {
                       const dateStr = format(d, 'yyyy-MM-dd');
                       const dayHours = getAssignmentsForDate(dateStr)
@@ -304,7 +304,6 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
                 <tbody>
                   {slots.map((slot) => (
                     <tr key={slot.id} className="border-b border-gray-50 last:border-0">
-                      {/* Slot row header with daily count badge */}
                       <td className="px-4 py-2 font-medium text-gray-600 whitespace-nowrap text-xs">
                         {pad(slot.start)}:00–{pad(slot.end)}:00
                       </td>
@@ -316,7 +315,6 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
                         return (
                           <td key={dateStr} className="px-2 py-2">
                             <div className="flex flex-col gap-0.5">
-                              {/* Count badge on the first cell of the row */}
                               {assigned.length > 0 ? (
                                 assigned.map((a) => (
                                   <AssignmentChip key={a.id} assignment={a} label={getEmployeeName(a.employeeId)}
@@ -332,7 +330,7 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
                     </tr>
                   ))}
                   {slots.length === 0 && (
-                    <tr><td colSpan={8} className="px-4 py-6 text-center text-gray-400 text-sm">尚未配置时段</td></tr>
+                    <tr><td colSpan={8} className="px-4 py-6 text-center text-gray-400 text-sm">No shifts configured</td></tr>
                   )}
                 </tbody>
               </table>
@@ -341,7 +339,7 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
             {/* Daily summary row */}
             <div className="border-t border-gray-100 grid bg-gray-50 text-xs text-gray-500"
               style={{ gridTemplateColumns: `128px repeat(7, 1fr)` }}>
-              <div className="px-4 py-1.5 font-medium">当日合计</div>
+              <div className="px-4 py-1.5 font-medium">Daily total</div>
               {days.map((d) => {
                 const dateStr = format(d, 'yyyy-MM-dd');
                 const count = getAssignmentsForDate(dateStr).filter((a) => a.storeId === selectedStoreId).length;
@@ -350,7 +348,7 @@ function ByStoreView({ stores, selectedStoreId, setSelectedStoreId, weeks, start
                   .reduce((s, a) => s + (a.shiftEnd - a.shiftStart), 0);
                 return (
                   <div key={dateStr} className="px-2 py-1.5 text-center">
-                    {count > 0 ? <span className="font-medium text-gray-700">{count}人 · {hours}h</span> : <span>—</span>}
+                    {count > 0 ? <span className="font-medium text-gray-700">{count} · {hours}h</span> : <span>—</span>}
                   </div>
                 );
               })}
